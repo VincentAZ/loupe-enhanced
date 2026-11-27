@@ -5,6 +5,23 @@
 Loupe is GNOME's default Image Viewer.
 
 
+## Ordered media branch
+
+Open an image or video from Files. Left and Right step through the media in that
+folder using its saved sort criterion and direction. Each window reads the
+settings when it opens. Video playback uses the installed GTK media backend.
+The original Loupe and this build can be installed alongside each other.
+
+To build the ordered launcher on a system with Loupe’s build dependencies:
+
+```sh
+meson setup _build --prefix="$HOME/.local" --bindir=libexec/loupe-ordered -Dapp_id_suffix=.Ordered
+meson compile -C _build
+meson install -C _build
+```
+
+Choose **Image Viewer (Ordered)** in Files’ **Open With** dialog to use this build.
+
 ## Technical Details
 
 - Fast GPU-accelerated image rendering with tiled rendering for SVGs

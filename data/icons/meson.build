@@ -1,8 +1,9 @@
 scalable_dir = 'hicolor' / 'scalable' / 'apps'
 
 install_data(
-  scalable_dir / '@0@.svg'.format(app_id),
+  scalable_dir / '@0@.svg'.format(app_id == 'org.gnome.Loupe.Ordered' ? 'org.gnome.Loupe' : app_id),
   install_dir: datadir / 'icons' / scalable_dir,
+  rename: '@0@.svg'.format(app_id),
 )
 
 symbolic_dir = 'hicolor' / 'symbolic' / 'apps'

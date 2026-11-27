@@ -39,7 +39,6 @@ use ashpd::{Error, WindowIdentifier};
 use glib::{Properties, clone};
 use gtk::CompositeTemplate;
 
-use crate::decoder::DecoderError;
 use crate::deps::*;
 use crate::file_model::{FileEvent, LpFileModel};
 use crate::util::gettext::*;
@@ -503,14 +502,14 @@ impl LpImageView {
             self,
             async move {
                 let model = LpFileModel::from_file(file.clone()).await;
-                obj.set_model(model);
+                obj.set_model(model.clone());
                 tracing::debug!("New model created");
 
                 obj.update_sliding_view(&file);
 
                 // List other files in directory
                 if let Some(directory) = directory {
-                    if let Err(err) = obj.model().load_directory(directory.clone()).await {
+                    if let Err(err) = model.load_directory(directory.clone()).await {
                         tracing::warn!("Failed to load directory: {}", err.root_cause());
                         obj.window_show_toast(
                             &format!("{} {}", err, err.root_cause()),
@@ -519,7 +518,11 @@ impl LpImageView {
                         return;
                     }
 
-                    obj.update_sliding_view(&file);
+                    if model == obj.model()
+                        && let Some(current) = obj.current_file()
+                    {
+                        obj.update_sliding_view(&current);
+                    }
                 }
             }
         ));
@@ -672,37 +675,10 @@ impl LpImageView {
         self.imp().model.borrow().clone()
     }
 
-    /// Create new image that communicates updates to file model
     fn new_image_page(&self, file: &gio::File) -> LpImagePage {
-        let page = LpImagePage::from_file(file);
-
-        page.image().connect_is_error_notify(glib::clone!(
-            #[weak(rename_to = obj)]
-            self,
-            move |image| {
-                if matches!(
-                    image.specific_error(),
-                    Some(DecoderError::UnsupportedFormat(_, _))
-                ) {
-                    if obj.current_image().as_ref() == Some(image) {
-                        tracing::debug!(
-                            "Image format unsupported but not removing since current image"
-                        );
-                        return;
-                    }
-
-                    if let Some(file) = image.file() {
-                        tracing::debug!("Removing image with unsupported format {:?}", file.uri());
-                        obj.model().remove(&file);
-                        if let Some(current_file) = obj.current_file() {
-                            obj.update_sliding_view(&current_file);
-                        }
-                    }
-                }
-            }
-        ));
-
-        page
+        // Keep undecodable media in the sequence. Its page can display the
+        // decoder error without changing which file the next arrow selects.
+        LpImagePage::from_file(file, self.model().is_video(file))
     }
 
     fn set_model(&self, model: LpFileModel) {
@@ -740,6 +716,8 @@ impl LpImageView {
                 // Set new filename for image
                 if let Some(page) = self.sliding_view().get(&gio::File::for_uri(src)) {
                     page.image().init(&target_file);
+                    page.set_video_active(self.current_page().as_ref() == Some(&page));
+                    self.notify_current_page();
                 }
                 // File that delayed move is set for is now available
                 if let Some(delayed_current_file) = self.delayed_current_file()
@@ -760,7 +738,9 @@ impl LpImageView {
             _ => {}
         }
 
-        if !self.imp().preserve_content.get() {
+        if !self.imp().preserve_content.get()
+            && let Some(current_file) = self.current_file()
+        {
             self.update_sliding_view(&current_file);
         }
     }

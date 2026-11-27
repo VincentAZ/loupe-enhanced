@@ -1,7 +1,7 @@
 [Desktop Entry]
-Name=Image Viewer
+Name=@APP_NAME@
 Comment=View and edit images
-Exec=@BIN_NAME@ %U
+Exec=@BINDIR@/@BIN_NAME@ %U
 Icon=@APP_ID@
 DBusActivatable=true
 Terminal=false

@@ -11,7 +11,7 @@
 Image Viewer allows users to pick images with the file chooser at any time.
 
 [steps]
-* Click the $gui(Open Files…) button, the $gui[style="menuitem"](Open…) menu item, or press $keyseq($key(Ctrl)$key(O)). The $gui(Open Image) file dialog will appear.
+* Click the $gui(Open Files…) button, the $gui[style="menuitem"](Open…) menu item, or press $keyseq($key(Ctrl)$key(O)). The $gui(Open Image or Video) file dialog will appear.
 * Select the image you want to open, then click $gui(Open).
 
 Image Viewer will open with the selected image showing, and the other images in the directory can be reached by browsing.
@@ -37,9 +37,8 @@ Image Viewer also accepts local image files dragged from other applications.
 
 == Browsing
 
-When opening an image from the file chooser or file manager, Loupe will load other files
-in the parent directory of the image and sort them in alphabetical order. Users can
-browse the other images in the directory with the $gui(Previous Image) ($media[type="image" src="figures/go-previous-symbolic.svg"](go-previous-symbolic))
+Open an image or video to browse the media in its folder. Loupe uses the sort order
+saved by Files when you open the folder. Use the Left and Right arrow keys, or navigate with the $gui(Previous Image) ($media[type="image" src="figures/go-previous-symbolic.svg"](go-previous-symbolic))
 and $gui(Next Image) ($media[type="image" src="figures/go-next-symbolic.svg"](go-next-symbolic)) buttons.
 
 [note .tip]

@@ -719,7 +719,15 @@ impl LpSlidingView {
     }
 
     fn set_current_page(&self, page: Option<&LpImagePage>) {
-        self.imp().current_page.replace(page.cloned());
+        let previous = self.imp().current_page.replace(page.cloned());
+        if previous.as_ref() != page {
+            if let Some(previous) = previous {
+                previous.set_video_active(false);
+            }
+            if let Some(current) = page {
+                current.set_video_active(true);
+            }
+        }
         self.notify("current-page");
     }
 

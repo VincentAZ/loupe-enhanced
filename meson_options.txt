@@ -8,7 +8,7 @@ option(
 option(
   'app_id_suffix',
   type: 'combo',
-  choices: ['', '.Devel'],
+  choices: ['', '.Devel', '.Ordered'],
   value: '',
   description: 'Value will be appended to the app id.',
 )

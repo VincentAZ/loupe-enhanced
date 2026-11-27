@@ -101,6 +101,10 @@ impl LpImage {
         self.imp().file.borrow().clone()
     }
 
+    pub async fn refresh_file_info(&self) {
+        self.imp().reload_file_info().await;
+    }
+
     pub fn basename(&self) -> Option<String> {
         self.file()
             .and_then(|x| x.basename())

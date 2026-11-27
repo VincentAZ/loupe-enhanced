@@ -20,6 +20,7 @@
 //!
 //! This widget also handles showing the context menu.
 
+use std::cell::OnceCell;
 use std::time::Duration;
 
 use adw::subclass::prelude::*;
@@ -43,6 +44,7 @@ mod imp {
     pub struct LpImagePage {
         #[template_child]
         pub(super) stack: TemplateChild<gtk::Stack>,
+        pub(super) video: OnceCell<gtk::Video>,
         #[template_child]
         pub(super) spinner_page: TemplateChild<gtk::Widget>,
         #[template_child]
@@ -170,10 +172,17 @@ glib::wrapper! {
 }
 
 impl LpImagePage {
-    pub fn from_file(file: &gio::File) -> Self {
+    pub fn from_file(file: &gio::File, is_video: bool) -> Self {
         let obj = glib::Object::new::<Self>();
 
         obj.imp().image.init(file);
+
+        if is_video {
+            let video = gtk::Video::builder().autoplay(true).build();
+            obj.imp().stack.add_child(&video);
+            obj.imp().stack.set_visible_child(&video);
+            obj.imp().video.set(video).unwrap();
+        }
 
         glib::spawn_future_local(clone!(
             #[weak]
@@ -182,11 +191,35 @@ impl LpImagePage {
             file,
             async move {
                 let imp = obj.imp();
-                imp.image.load(&file).await;
+                if is_video {
+                    imp.image.refresh_file_info().await;
+                } else {
+                    imp.image.load(&file).await;
+                }
             }
         ));
 
         obj
+    }
+
+    // The sliding view keeps neighboring pages mapped. Open the stream only
+    // while this page is current so a buffered video cannot play in the background.
+    pub fn set_video_active(&self, active: bool) {
+        if let Some(video) = self.imp().video.get() {
+            let file = active.then(|| self.file());
+            if video.file() != file {
+                video.set_file(file.as_ref());
+            }
+        }
+    }
+
+    pub async fn reload(&self) {
+        if self.imp().video.get().is_some() {
+            self.set_video_active(false);
+            self.set_video_active(true);
+        } else {
+            self.image().reload().await;
+        }
     }
 
     pub fn file(&self) -> gio::File {

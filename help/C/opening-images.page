@@ -18,7 +18,7 @@
    <p>Image Viewer allows users to pick images with the file chooser at any time.</p>
    <steps>
     <item>
-     <p>Click the <gui>Open Files…</gui> button, the <gui style="menuitem">Open…</gui> menu item, or press <keyseq><key>Ctrl</key><key>O</key></keyseq>. The <gui>Open Image</gui> file dialog will appear.</p>
+     <p>Click the <gui>Open Files…</gui> button, the <gui style="menuitem">Open…</gui> menu item, or press <keyseq><key>Ctrl</key><key>O</key></keyseq>. The <gui>Open Image or Video</gui> file dialog will appear.</p>
     </item>
     <item>
      <p>Select the image you want to open, then click <gui>Open</gui>.</p>
@@ -62,9 +62,8 @@
  </section>
  <section>
   <title>Browsing</title>
-  <p>When opening an image from the file chooser or file manager, Loupe will load other files
-  in the parent directory of the image and sort them in alphabetical order. Users can
-  browse the other images in the directory with the <gui>Previous Image</gui> (<media type="image" src="figures/go-previous-symbolic.svg">go-previous-symbolic</media>)
+  <p>Open an image or video to browse the media in its folder. Loupe uses the sort order
+  saved by Files when you open the folder. Use the Left and Right arrow keys, or navigate with the <gui>Previous Image</gui> (<media type="image" src="figures/go-previous-symbolic.svg">go-previous-symbolic</media>)
   and <gui>Next Image</gui> (<media type="image" src="figures/go-next-symbolic.svg">go-next-symbolic</media>) buttons.</p>
   <note style="tip">
    <p>Keyboard users can also use the corresponding shortcuts presented in the <gui>Keyboard Shortcuts</gui> dialog.</p>

@@ -51,8 +51,15 @@ mime_types += [
   'image/jxl',
 ]
 
+# Formats offered by the desktop launcher for GTK media playback
+mime_types += [
+  'video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska',
+  'video/x-msvideo', 'video/mpeg', 'video/ogg', 'video/x-m4v',
+]
+
 conf = configuration_data()
 conf.set('APP_ID', app_id)
+conf.set('APP_NAME', app_id == 'org.gnome.Loupe.Ordered' ? 'Image Viewer (Ordered)' : 'Image Viewer')
 conf.set('BIN_NAME', meson.project_name())
 conf.set('BINDIR', bindir)
 conf.set('MIME_TYPES', ';'.join(mime_types) + ';')

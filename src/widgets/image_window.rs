@@ -525,10 +525,12 @@ impl LpImageWindow {
         let filter_list = gio::ListStore::new::<gtk::FileFilter>();
 
         let filter_supported_formats = gtk::FileFilter::new();
-        filter_supported_formats.set_name(Some(&gettext("Supported image formats")));
+        filter_supported_formats.set_name(Some(&gettext("Images and videos")));
         for mime_type in glycin::Loader::supported_mime_types().await {
             filter_supported_formats.add_mime_type(mime_type.as_str());
         }
+
+        filter_supported_formats.add_mime_type("video/*");
 
         let filter_all_files = gtk::FileFilter::new();
         filter_all_files.set_name(Some(&gettext("All files")));
@@ -538,7 +540,7 @@ impl LpImageWindow {
         filter_list.append(&filter_all_files);
 
         let chooser = gtk::FileDialog::builder()
-            .title(gettext("Open Image"))
+            .title(gettext("Open Image or Video"))
             .filters(&filter_list)
             .default_filter(&filter_supported_formats)
             .modal(true)
@@ -894,7 +896,7 @@ impl LpImageWindow {
             .imp()
             .image_view
             .current_image()
-            .and_then(|x| x.metadata().file_name())
+            .and_then(|x| x.metadata().file_name().or_else(|| x.basename()))
             .unwrap_or_else(|| gettext("Image Viewer"));
 
         self.window_inspect(|x| x.set_title(Some(&title)));

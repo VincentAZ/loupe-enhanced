@@ -281,7 +281,7 @@ impl Action {
                 Action::Reload => {
                     klass.install_action_async(&action, None, move |win, _, _| async move {
                         if let Some(current_page) = win.imp().image_view.current_page() {
-                            current_page.image().reload().await;
+                            current_page.reload().await;
                         } else {
                             tracing::error!("No current image to reload");
                         }
