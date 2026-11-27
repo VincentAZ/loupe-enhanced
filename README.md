@@ -1,26 +1,36 @@
-# Image Viewer (Loupe)
+# Loupe Enhanced
 
-<a href='https://flathub.org/apps/org.gnome.Loupe'><img width='240' alt='Download on Flathub' src='https://flathub.org/api/badge?svg&locale=en'/></a>
+Loupe Enhanced is a Linux image and video viewer based on GNOME Loupe 50.0.
+Open a file and use **←** and **→** to browse photos and videos together in the
+order you see in GNOME Files.
 
-Loupe is GNOME's default Image Viewer.
+- Uses the folder's saved sort criterion and direction when you open it.
+- Sorts numbered names naturally, such as `frame1.png`, `frame2.mp4`, and `frame10.png`.
+- Includes video playback through GTK. Available formats depend on the installed
+  media backend and codecs. MP4 playback was verified on Ubuntu.
+- Installs alongside GNOME Loupe as **Image Viewer (Ordered)**.
 
+## Build and install
 
-## Ordered media branch
-
-Open an image or video from Files. Left and Right step through the media in that
-folder using its saved sort criterion and direction. Each window reads the
-settings when it opens. Video playback uses the installed GTK media backend.
-The original Loupe and this build can be installed alongside each other.
-
-To build the ordered launcher on a system with Loupe’s build dependencies:
+Use a recent GNOME distribution, such as Ubuntu 26.04, with Rust 1.92 or newer,
+Cargo, Meson, Ninja, pkg-config, gettext, itstool, and the GTK 4, libadwaita,
+libgweather, Little CMS, and libseccomp development packages. Image loading
+requires compatible glycin loaders. Matching the **Starred** sort order
+requires the `tinysparql` command and access to the local GNOME Files database.
 
 ```sh
+git clone https://github.com/VincentAZ/loupe-enhanced.git
+cd loupe-enhanced
 meson setup _build --prefix="$HOME/.local" --bindir=libexec/loupe-ordered -Dapp_id_suffix=.Ordered
 meson compile -C _build
 meson install -C _build
 ```
 
-Choose **Image Viewer (Ordered)** in Files’ **Open With** dialog to use this build.
+In GNOME Files, right-click an image or video and choose **Open With** →
+**Image Viewer (Ordered)**. Reopen the viewer after changing a folder's sort
+order or direction.
+
+To run the Rust tests, use `meson test -C _build cargo-test --print-errorlogs`.
 
 ## Technical Details
 
@@ -38,6 +48,7 @@ Choose **Image Viewer (Ordered)** in Files’ **Open With** dialog to use this b
 
 Image Viewer uses [glycin](https://gitlab.gnome.org/GNOME/glycin) for loading images. You can check [glycin's README](https://gitlab.gnome.org/GNOME/glycin#supported-image-formats) for more details about the formats supported by the default loaders. However, glycin supports adding loaders for additional formats. Therefore, the supported formats on your system may vary and might be changed by installing or removing glycin loaders.
 
-## Contributing
+## Upstream and license
 
-For informations on how to contribute, please check the [CONTRIBUTING.md](CONTRIBUTING.md).
+Based on [GNOME Loupe](https://gitlab.gnome.org/GNOME/loupe) 50.0 and distributed
+under the [GNU General Public License, version 3 or later](COPYING.md).
